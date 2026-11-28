@@ -3,7 +3,7 @@
 default_install_hook_types: [pre-commit, prepare-commit-msg, commit-msg]
 repos:
   - repo: https://github.com/TimeToAlign/TimeToShare
-    rev: 3a26328170b28a12ae45e714edbf697586466a14 # TimeToShare main, pinned; the same commit in .github/workflows/release.yml
+    rev: 0c4bb2ed0df2ec66002ae317b34fc837f98ddf7b # TimeToShare main, pinned; the same commit in .github/workflows/release.yml
     hooks:
       # Validates every staged manifest.
       - id: timetoshare-validate
