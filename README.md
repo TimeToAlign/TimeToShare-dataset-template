@@ -164,15 +164,17 @@ story/                    the notebook telling the dataset's story
   figures/                  the figures it shows
 build/                    the build script and every file it reads that the
                           dataset's authors made or collected
-package.yaml              optional, at the top level
+package.yaml              with several manifests: lists them and the tables
 ```
 
-A manifest in `manifests/` names its tables as `../tables/...`. `package.yaml` is
-optional; if there is one, it lies at the top level and lists every manifest and
-table, so that TimeToShare's package check can see them all at once: that every
-MatchClaim belongs to a manifest, that the registry holds exactly the rows needed,
-and that IDs are unique across manifests. Without it, each manifest is checked alone
-against the rows of its own timelines
+A manifest in `manifests/` names its tables as `../tables/...`. A dataset with
+several manifests is packaged with a `package.yaml` at the top level, TimeToShare's
+proposed way of bundling the manifests of one dataset or corpus. It lists every
+manifest and table, so that TimeToShare's package check sees them all at once and
+checks that every MatchClaim belongs to a manifest, that the registry holds exactly
+the rows needed and that IDs are unique across manifests. A single manifest at the top level
+stands alone and needs no `package.yaml`. A manifest that no `package.yaml` lists is
+checked alone against the rows of its own timelines
 ([Packages](https://github.com/TimeToAlign/TimeToShare#packages)). Write manifests in
 canonical YAML (TimeToShare's `dumps`) so that diffs show only what changed.
 
