@@ -20,7 +20,7 @@ code: every tool comes from TimeToShare, at the version the configuration names.
 | `.github/workflows/release.yml` | checks the version step of the data, then runs release-please |
 | `release-please-config.json`, `.release-please-manifest.json` | release-please's configuration and the current version |
 | `.gitattributes`, `.gitignore` | line endings for YAML and JSON, Parquet as binary; files git ignores |
-| `example.tts.yaml` | a sample manifest, to be replaced |
+| `example.tts.yaml` | a sample manifest, to be replaced; a single manifest lies at the top level, several in `manifests/` (see [Laying out the data](#laying-out-the-data)) |
 
 ## Create a dataset repository from it
 
@@ -32,8 +32,9 @@ code: every tool comes from TimeToShare, at the version the configuration names.
    since data licences differ from dataset to dataset (Creative Commons licences are
    common for data; tables imported from elsewhere keep their own terms, which
    `FETCH.md` records, see [Laying out the data](#laying-out-the-data)).
-4. Replace `example.tts.yaml` with the dataset's own manifests. It is a sample
-   only: one recording timeline in seconds with an excerpt as its child, one score
+4. Replace `example.tts.yaml` with the dataset's own manifests: a single manifest
+   at the top level, several in `manifests/`, their tables in `tables/`. It is a
+   sample only: one recording timeline in seconds with an excerpt as its child, one score
    timeline in quarters with a region, and the inline `@context` with the format's
    terms, which every manifest carries.
 5. Keep TimeToShare pinned to one commit, the same full commit hash in three places.
@@ -145,10 +146,33 @@ pre-commit fetches the pinned TimeToShare and installs three hooks:
 ## Laying out the data
 
 A manifest file is named after the piece it describes and ends in `.tts.yaml`; the
-hooks take exactly the files named so as manifests. Manifests may lie anywhere in the
-repository; by convention each lies in the folder of its part,
-`<part>/<piece>.tts.yaml`. The tables lie at the level of the package, the folder
-whose `package.yaml` lists the manifests and the tables they share
+hooks take exactly the files named so as manifests, at any depth. The format relies
+on no folder convention: each manifest names its tables in its own `resources`, by
+URLs relative to the manifest, and a tool finds every manifest by its name. A dataset
+repository lays its data out so:
+
+```text
+example.tts.yaml          a single manifest, at the top level
+manifests/                or several manifests, here instead
+  <part>/<piece>.tts.yaml   in a folder per part where the dataset has parts
+tables/                   every table, the registry included
+  registry.parquet
+  MatchClaim/
+  <skeleton>.parquet        a skeleton table, where the dataset has one,
+  <mapping>.parquet         with its mapping tables beside it
+story/                    the notebook telling the dataset's story
+  figures/                  the figures it shows
+build/                    the build script and every file it reads that the
+                          dataset's authors made or collected
+package.yaml              optional, at the top level
+```
+
+A manifest in `manifests/` names its tables as `../tables/...`. `package.yaml` is
+optional; if there is one, it lies at the top level and lists every manifest and
+table, so that TimeToShare's package check can see them all at once: that every
+MatchClaim belongs to a manifest, that the registry holds exactly the rows needed,
+and that IDs are unique across manifests. Without it, each manifest is checked alone
+against the rows of its own timelines
 ([Packages](https://github.com/TimeToAlign/TimeToShare#packages)). Write manifests in
 canonical YAML (TimeToShare's `dumps`) so that diffs show only what changed.
 
@@ -157,9 +181,11 @@ it. Renaming or moving a manifest file therefore counts as removing that manifes
 adding another, which makes a new major version. Choose the layout before the first
 release.
 
-Code lives in `code/`: notebooks, scripts and loaders that build or check the data,
-together with the auxiliary tables they read or write (lists of works, of candidate
-sources, of downloads), so that the top level shows the dataset's parts only.
+The build script lives in `build/`, together with every file it reads that the
+dataset's authors made or collected (lists of works, of candidate sources, of
+downloads), so that the top level shows the data. The data story, the public
+notebook that shows what the dataset holds, lives in `story/`, its figures in
+`story/figures/`.
 
 Files imported from elsewhere (recordings' metadata, tables, scores) are recorded in a
 `FETCH.md` next to them: the source (URL or citation), the date of the download, the
